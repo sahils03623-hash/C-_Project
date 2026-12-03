@@ -1,0 +1,906 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PassAudit — Intelligent Password Strength Analysis &amp; Security Audit System</title>
+    <meta
+      name="description"
+      content="Offline client-side password strength analyzer and security audit dashboard powered by a C++17 WebAssembly engine with JavaScript fallback (SIMATS Engineering, DSA0114)."
+    />
+    <meta
+      property="og:title"
+      content="PassAudit — Intelligent Password Strength Analysis &amp; Security Audit System"
+    />
+    <meta
+      property="og:description"
+      content="Offline client-side password strength analyzer and security audit dashboard powered by a C++17 WebAssembly engine with JavaScript fallback (SIMATS Engineering, DSA0114)."
+    />
+    <meta property="og:type" content="website" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <!-- Mobile Top Header -->
+    <header class="mobile-header no-print">
+      <button
+        type="button"
+        id="mobileMenuBtn"
+        class="icon-btn"
+        aria-label="Open navigation menu"
+        aria-expanded="false"
+        aria-controls="sidebar"
+      >
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="3" y1="6" x2="21" y2="6" />
+          <line x1="3" y1="12" x2="21" y2="12" />
+          <line x1="3" y1="18" x2="21" y2="18" />
+        </svg>
+      </button>
+      <div class="mobile-brand">
+        <span class="brand-wordmark">PassAudit</span>
+      </div>
+      <button type="button" id="mobileThemeBtn" class="icon-btn" aria-label="Toggle dark mode">
+        <span class="theme-icon-slot" aria-hidden="true"></span>
+      </button>
+    </header>
+
+    <div id="sidebarOverlay" class="sidebar-overlay no-print" hidden></div>
+
+    <div class="app-shell">
+      <!-- Sidebar Navigation -->
+      <aside id="sidebar" class="sidebar no-print" aria-label="Primary navigation">
+        <div class="sidebar-top">
+          <div class="brand-block">
+            <div class="brand-logo" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                <path
+                  d="M14 2.5L24 6.5V13.8C24 19.6 19.7 24.4 14 26C8.3 24.4 4 19.6 4 13.8V6.5L14 2.5Z"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linejoin="round"
+                />
+                <circle cx="14" cy="12.5" r="2.7" stroke="var(--accent-teal)" stroke-width="2" />
+                <path d="M14 15.2V19.2" stroke="var(--accent-teal)" stroke-width="2" stroke-linecap="round" />
+              </svg>
+            </div>
+            <div>
+              <div class="brand-wordmark">PassAudit</div>
+              <div class="brand-meta">SIMATS Engineering · DSA0114</div>
+            </div>
+          </div>
+
+          <nav class="nav-list" role="tablist" aria-label="Dashboard sections">
+            <button
+              type="button"
+              class="nav-item is-active"
+              data-page="analyzer"
+              role="tab"
+              aria-selected="true"
+              aria-controls="page-analyzer"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                <path d="M9 12l2 2 4-4" />
+              </svg>
+              <span>Analyzer</span>
+            </button>
+            <button
+              type="button"
+              class="nav-item"
+              data-page="batch"
+              role="tab"
+              aria-selected="false"
+              aria-controls="page-batch"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="16" rx="2" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+                <line x1="9" y1="10" x2="9" y2="20" />
+              </svg>
+              <span>Batch Audit</span>
+            </button>
+            <button
+              type="button"
+              class="nav-item"
+              data-page="tests"
+              role="tab"
+              aria-selected="false"
+              aria-controls="page-tests"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="9 11 12 14 22 4" />
+                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+              </svg>
+              <span>Test Suite</span>
+            </button>
+            <button
+              type="button"
+              class="nav-item"
+              data-page="how"
+              role="tab"
+              aria-selected="false"
+              aria-controls="page-how"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10" />
+                <line x1="12" y1="16" x2="12" y2="12" />
+                <line x1="12" y1="8" x2="12.01" y2="8" />
+              </svg>
+              <span>How It Works</span>
+            </button>
+          </nav>
+        </div>
+
+        <div class="sidebar-footer">
+          <div class="runtime-badges" aria-label="Engine and privacy status">
+            <div id="engineBadge" class="status-badge badge-engine">Engine: JS fallback</div>
+            <div class="status-badge badge-privacy">100% offline - nothing stored</div>
+          </div>
+
+          <button type="button" id="themeToggleBtn" class="theme-toggle-btn" aria-pressed="false">
+            <span class="theme-icon-slot" aria-hidden="true"></span>
+            <span id="themeToggleLabel">Dark mode</span>
+          </button>
+
+          <p class="sidebar-institution">
+            Saveetha Institute of Medical and Technical Sciences
+          </p>
+        </div>
+      </aside>
+
+      <!-- Main Viewport -->
+      <main class="main-content" id="mainContent">
+        <!-- Print-Only Institutional Header -->
+        <div class="print-header print-only">
+          <h1>PassAudit — Password Security Audit Report</h1>
+          <p>SIMATS Engineering · Saveetha Institute of Medical and Technical Sciences · DSA0114</p>
+          <p id="printTimestamp"></p>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- PAGE 1: ANALYZER                                          -->
+        <!-- ========================================================= -->
+        <section id="page-analyzer" class="page-section is-active" role="tabpanel" aria-labelledby="analyzerTitle">
+          <header class="page-header">
+            <div>
+              <h1 id="analyzerTitle" class="page-title">Password Strength Analyzer</h1>
+              <p class="page-subtitle">
+                Live, in-memory structural audit using entropy modeling, pattern detection, and breach-list screening.
+              </p>
+            </div>
+            <div class="page-header-actions">
+              <button type="button" id="copySummaryBtn" class="btn btn-secondary" disabled>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                </svg>
+                <span id="copySummaryLabel">Copy audit summary</span>
+              </button>
+            </div>
+          </header>
+
+          <!-- Password Input Card -->
+          <div class="card input-card">
+            <label for="passwordInput" class="input-label">Enter a password to audit in real time</label>
+            <div class="password-input-row">
+              <div class="password-field-wrap">
+                <input
+                  id="passwordInput"
+                  type="password"
+                  class="password-input"
+                  placeholder="Type or paste a password to analyze..."
+                  autocomplete="off"
+                  autocapitalize="off"
+                  autocorrect="off"
+                  spellcheck="false"
+                  aria-describedby="privacyHint"
+                />
+                <button
+                  type="button"
+                  id="toggleVisibilityBtn"
+                  class="field-action-btn"
+                  aria-label="Show password"
+                  aria-pressed="false"
+                >
+                  <svg id="eyeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                  <span id="toggleVisibilityText">Show</span>
+                </button>
+              </div>
+              <button type="button" id="clearInputBtn" class="btn btn-ghost">Clear</button>
+            </div>
+            <div class="input-footer-row">
+              <span id="privacyHint" class="helper-note">
+                Processed strictly in browser RAM. Never logged, saved, or transmitted.
+              </span>
+              <div class="quick-samples" aria-label="Try sample passwords">
+                <span class="samples-label">Try sample:</span>
+                <button type="button" class="sample-btn" data-sample="password">password</button>
+                <button type="button" class="sample-btn" data-sample="Summer2024">Summer2024</button>
+                <button type="button" class="sample-btn" data-sample="Welcome@2026">Welcome@2026</button>
+                <button type="button" class="sample-btn" data-sample="Mj7$kQ2!vLp9">Mj7$kQ2!vLp9</button>
+                <button type="button" class="sample-btn" data-sample="Blue#Tiger!Runs_47Fast">Passphrase</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Empty State (shown when input is empty) -->
+          <div id="analyzerEmptyState" class="card empty-state">
+            <div class="empty-state-icon" aria-hidden="true">
+              <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+                <path
+                  d="M20 4L34 9.5V19.6C34 27.9 28 34.7 20 37C12 34.7 6 27.9 6 19.6V9.5L20 4Z"
+                  stroke="var(--accent-navy)"
+                  stroke-width="2"
+                  stroke-linejoin="round"
+                />
+                <path d="M14.5 20.5L18.2 24.2L26 16.4" stroke="var(--accent-teal)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </div>
+            <h2 class="empty-state-title">Ready for instant security evaluation</h2>
+            <p class="empty-state-text">
+              Start typing above or select a sample password to inspect its strength score, entropy bits, character pool, offline crack-time estimate, and detected structural patterns.
+            </p>
+          </div>
+
+          <!-- Results Dashboard (hidden when input is empty) -->
+          <div id="analyzerResults" class="analyzer-results" hidden>
+            <!-- Row 1: Semicircle Gauge + Score Breakdown -->
+            <div class="grid-two-col">
+              <div class="card gauge-card">
+                <h2 class="card-title">Strength Score</h2>
+                <div class="gauge-wrap">
+                  <svg class="gauge-svg" viewBox="0 0 240 142" role="img" aria-label="Password strength gauge">
+                    <path
+                      class="gauge-track"
+                      d="M 24 124 A 96 96 0 0 1 216 124"
+                      fill="none"
+                      stroke-width="18"
+                      stroke-linecap="round"
+                    />
+                    <path
+                      id="gaugeArc"
+                      class="gauge-fill"
+                      d="M 24 124 A 96 96 0 0 1 216 124"
+                      fill="none"
+                      stroke-width="18"
+                      stroke-linecap="round"
+                      stroke-dasharray="301.59"
+                      stroke-dashoffset="301.59"
+                    />
+                    <text id="gaugeScoreText" x="120" y="98" text-anchor="middle" class="gauge-score-num">0</text>
+                    <text x="120" y="118" text-anchor="middle" class="gauge-score-sub">out of 100</text>
+                  </svg>
+                </div>
+                <div class="gauge-verdict">
+                  <span id="gaugeCategoryBadge" class="category-badge">—</span>
+                  <span id="gaugePolicyText" class="policy-text">—</span>
+                </div>
+                <p id="capNotice" class="cap-notice" hidden></p>
+              </div>
+
+              <div class="card breakdown-card">
+                <div class="card-header-row">
+                  <h2 class="card-title">Score Breakdown</h2>
+                  <span id="rawSumText" class="muted-mono">Raw sum: 0 / 100</span>
+                </div>
+                <div class="breakdown-list">
+                  <div class="breakdown-item">
+                    <div class="breakdown-meta">
+                      <span>Length</span>
+                      <span id="ptsLengthLabel" class="mono-val">0 / 30</span>
+                    </div>
+                    <div class="progress-track">
+                      <div id="barLength" class="progress-fill" style="width: 0%"></div>
+                    </div>
+                    <div class="breakdown-hint">round(min(L, 16) × 30 / 16)</div>
+                  </div>
+                  <div class="breakdown-item">
+                    <div class="breakdown-meta">
+                      <span>Character Variety</span>
+                      <span id="ptsVarietyLabel" class="mono-val">0 / 25</span>
+                    </div>
+                    <div class="progress-track">
+                      <div id="barVariety" class="progress-fill" style="width: 0%"></div>
+                    </div>
+                    <div class="breakdown-hint">Lower +5 · Upper +5 · Digit +5 · Special +10</div>
+                  </div>
+                  <div class="breakdown-item">
+                    <div class="breakdown-meta">
+                      <span>Entropy</span>
+                      <span id="ptsEntropyLabel" class="mono-val">0 / 25</span>
+                    </div>
+                    <div class="progress-track">
+                      <div id="barEntropy" class="progress-fill" style="width: 0%"></div>
+                    </div>
+                    <div class="breakdown-hint">round(min(H, 80) / 80 × 25)</div>
+                  </div>
+                  <div class="breakdown-item">
+                    <div class="breakdown-meta">
+                      <span>Pattern Integrity</span>
+                      <span id="ptsPatternLabel" class="mono-val">0 / 20</span>
+                    </div>
+                    <div class="progress-track">
+                      <div id="barPattern" class="progress-fill" style="width: 0%"></div>
+                    </div>
+                    <div class="breakdown-hint">Starts at 20 minus pattern penalties (min 0)</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Row 2: Stat Cards -->
+            <div class="stat-grid-4">
+              <div class="card stat-card">
+                <div class="stat-label">Length</div>
+                <div id="statLength" class="stat-value">0</div>
+                <div class="stat-note">characters</div>
+              </div>
+              <div class="card stat-card">
+                <div class="stat-label">Entropy</div>
+                <div id="statEntropy" class="stat-value">0.0</div>
+                <div class="stat-note">bits (L × log₂ N)</div>
+              </div>
+              <div class="card stat-card">
+                <div class="stat-label">Pool Size (N)</div>
+                <div id="statPool" class="stat-value">0</div>
+                <div class="stat-note">possible symbols / position</div>
+              </div>
+              <div class="card stat-card">
+                <div class="stat-label">Estimated Crack Time</div>
+                <div id="statCrackTime" class="stat-value stat-value-sm">Instant</div>
+                <div class="stat-note">estimate based on entropy; over-estimates human-chosen passwords</div>
+              </div>
+            </div>
+
+            <!-- Row 3: Character Classes + Pattern Highlighting -->
+            <div class="grid-two-col">
+              <div class="card">
+                <h2 class="card-title">Character Classes</h2>
+                <div class="class-chips-grid" id="classChips">
+                  <div class="class-chip" data-class="lower">
+                    <span class="class-chip-state" aria-hidden="true"></span>
+                    <div>
+                      <div class="class-chip-title">Lowercase (a–z)</div>
+                      <div class="class-chip-sub">Pool +26 · Variety +5</div>
+                    </div>
+                  </div>
+                  <div class="class-chip" data-class="upper">
+                    <span class="class-chip-state" aria-hidden="true"></span>
+                    <div>
+                      <div class="class-chip-title">Uppercase (A–Z)</div>
+                      <div class="class-chip-sub">Pool +26 · Variety +5</div>
+                    </div>
+                  </div>
+                  <div class="class-chip" data-class="digit">
+                    <span class="class-chip-state" aria-hidden="true"></span>
+                    <div>
+                      <div class="class-chip-title">Digits (0–9)</div>
+                      <div class="class-chip-sub">Pool +10 · Variety +5</div>
+                    </div>
+                  </div>
+                  <div class="class-chip" data-class="special">
+                    <span class="class-chip-state" aria-hidden="true"></span>
+                    <div>
+                      <div class="class-chip-title">Special (!@#...)</div>
+                      <div class="class-chip-sub">Pool +32 · Variety +10</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header-row">
+                  <h2 class="card-title">Pattern Inspection</h2>
+                  <button type="button" id="patternRevealBtn" class="text-action-btn">Reveal characters</button>
+                </div>
+                <div id="patternHighlightBox" class="pattern-preview-box" aria-live="polite"></div>
+                <div id="patternLegend" class="pattern-legend"></div>
+              </div>
+            </div>
+
+            <!-- Row 4: Findings & Recommendations -->
+            <div class="card">
+              <div class="card-header-row">
+                <h2 class="card-title">Audit Findings &amp; Recommendations</h2>
+                <span id="findingsCountText" class="muted-mono">0 findings</span>
+              </div>
+              <div id="findingsList" class="findings-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- PAGE 2: BATCH AUDIT                                       -->
+        <!-- ========================================================= -->
+        <section id="page-batch" class="page-section" role="tabpanel" aria-labelledby="batchTitle" hidden>
+          <header class="page-header no-print">
+            <div>
+              <h1 id="batchTitle" class="page-title">Batch Security Audit</h1>
+              <p class="page-subtitle">
+                Audit up to 1,000 passwords locally in memory. All output tables and exports mask passwords with asterisks.
+              </p>
+            </div>
+            <div class="page-header-actions">
+              <button type="button" id="exportTxtBtn" class="btn btn-secondary" disabled>Export audit_report.txt</button>
+              <button type="button" id="exportCsvBtn" class="btn btn-secondary" disabled>Export CSV</button>
+              <button type="button" id="printBatchBtn" class="btn btn-ghost" disabled>Print view</button>
+            </div>
+          </header>
+
+          <!-- Batch Input Card -->
+          <div class="card no-print">
+            <div class="card-header-row">
+              <label for="batchTextarea" class="input-label">Paste passwords (one per line, max 1,000) or upload a .txt file</label>
+              <span id="batchLineCounter" class="muted-mono">0 lines</span>
+            </div>
+            <textarea
+              id="batchTextarea"
+              class="batch-textarea"
+              rows="6"
+              placeholder="Paste one password per line...&#10;Example:&#10;123456&#10;Summer2024&#10;Mj7$kQ2!vLp9"
+              spellcheck="false"
+            ></textarea>
+            <div class="batch-actions-row">
+              <div class="batch-btn-group">
+                <button type="button" id="runBatchBtn" class="btn btn-primary">Run Batch Audit</button>
+                <label class="btn btn-secondary file-upload-btn" for="batchFileInput">
+                  Upload .txt file
+                  <input type="file" id="batchFileInput" accept=".txt,text/plain" hidden />
+                </label>
+                <button type="button" id="loadSampleBatchBtn" class="btn btn-ghost">Load sample batch</button>
+                <button type="button" id="clearBatchBtn" class="btn btn-ghost">Clear</button>
+              </div>
+              <span id="batchNotice" class="helper-note"></span>
+            </div>
+          </div>
+
+          <!-- Empty State -->
+          <div id="batchEmptyState" class="card empty-state no-print">
+            <h2 class="empty-state-title">No batch audited yet</h2>
+            <p class="empty-state-text">
+              Paste a list of passwords above, upload a plaintext <code>.txt</code> list, or load the sample batch to inspect strength distribution and generate masked reports.
+            </p>
+          </div>
+
+          <!-- Batch Results -->
+          <div id="batchResults" hidden>
+            <div class="stat-grid-4">
+              <div class="card stat-card">
+                <div class="stat-label">Total Audited</div>
+                <div id="batchTotal" class="stat-value">0</div>
+                <div class="stat-note">passwords processed in memory</div>
+              </div>
+              <div class="card stat-card">
+                <div class="stat-label">Needs Attention</div>
+                <div id="batchNeedsAttn" class="stat-value">0</div>
+                <div id="batchNeedsAttnPct" class="stat-note">score &lt; 45 or common list</div>
+              </div>
+              <div class="card stat-card">
+                <div class="stat-label">Average Score</div>
+                <div id="batchAvgScore" class="stat-value">0.0</div>
+                <div class="stat-note">mean out of 100</div>
+              </div>
+              <div class="card stat-card">
+                <div class="stat-label">Common / Breached</div>
+                <div id="batchBreachedCount" class="stat-value">0</div>
+                <div class="stat-note">exact common-list matches</div>
+              </div>
+            </div>
+
+            <!-- Donut Distribution Card -->
+            <div class="card donut-card">
+              <h2 class="card-title">Category Distribution</h2>
+              <div class="donut-layout">
+                <div class="donut-svg-wrap">
+                  <svg id="batchDonutSvg" viewBox="0 0 220 220" class="donut-svg" role="img" aria-label="Category distribution donut chart"></svg>
+                </div>
+                <div id="batchDonutLegend" class="donut-legend"></div>
+              </div>
+            </div>
+
+            <!-- Filter & Sort Bar + Masked Table -->
+            <div class="card table-card">
+              <div class="table-toolbar no-print">
+                <div class="filter-tabs" id="batchFilterTabs" role="group" aria-label="Filter by strength category">
+                  <button type="button" class="filter-tab is-active" data-filter="all">All</button>
+                  <button type="button" class="filter-tab" data-filter="attention">Needs Attention</button>
+                  <button type="button" class="filter-tab" data-filter="Very Weak">Very Weak</button>
+                  <button type="button" class="filter-tab" data-filter="Weak">Weak</button>
+                  <button type="button" class="filter-tab" data-filter="Moderate">Moderate</button>
+                  <button type="button" class="filter-tab" data-filter="Strong">Strong</button>
+                  <button type="button" class="filter-tab" data-filter="Very Strong">Very Strong</button>
+                </div>
+                <div class="sort-control">
+                  <label for="batchSortSelect" class="sort-label">Sort by</label>
+                  <select id="batchSortSelect" class="select-input">
+                    <option value="index-asc">Original order</option>
+                    <option value="score-asc">Score (lowest first)</option>
+                    <option value="score-desc">Score (highest first)</option>
+                    <option value="entropy-desc">Entropy (highest first)</option>
+                    <option value="length-desc">Length (longest first)</option>
+                    <option value="findings-desc">Findings (most first)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="table-scroll">
+                <table class="audit-table">
+                  <thead>
+                    <tr>
+                      <th class="col-num">#</th>
+                      <th>Masked Password</th>
+                      <th class="col-num">Len</th>
+                      <th>Score</th>
+                      <th>Category</th>
+                      <th class="col-num">Entropy</th>
+                      <th>Est. Crack Time</th>
+                      <th class="col-num">Findings</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="batchTableBody"></tbody>
+                </table>
+              </div>
+              <p class="table-footnote">
+                Crack time is an estimate based on entropy; over-estimates human-chosen passwords. All passwords above are strictly masked with asterisks.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- PAGE 3: TEST SUITE                                        -->
+        <!-- ========================================================= -->
+        <section id="page-tests" class="page-section" role="tabpanel" aria-labelledby="testsTitle" hidden>
+          <header class="page-header">
+            <div>
+              <h1 id="testsTitle" class="page-title">Acceptance Tests &amp; Verification Suite</h1>
+              <p class="page-subtitle">
+                Automated validation against the 10 capstone acceptance cases, 100,000-iteration performance benchmark, and boundary robustness checks.
+              </p>
+            </div>
+            <div class="page-header-actions">
+              <button type="button" id="rerunTestsBtn" class="btn btn-primary">Re-run Acceptance Tests</button>
+            </div>
+          </header>
+
+          <!-- Summary Strip -->
+          <div class="stat-grid-3">
+            <div class="card stat-card">
+              <div class="stat-label">Acceptance Accuracy</div>
+              <div id="testSummaryRatio" class="stat-value">9/10 (90%)</div>
+              <div class="stat-note">1 documented known limitation</div>
+            </div>
+            <div class="card stat-card">
+              <div class="stat-label">Active Execution Engine</div>
+              <div id="testEngineValue" class="stat-value stat-value-sm">JS fallback</div>
+              <div class="stat-note">C++17 WASM auto-detected when compiled</div>
+            </div>
+            <div class="card stat-card">
+              <div class="stat-label">Robustness Checks</div>
+              <div id="robustnessSummaryVal" class="stat-value stat-value-sm">Not run</div>
+              <div class="stat-note">Empty string &amp; 259-character boundary</div>
+            </div>
+          </div>
+
+          <!-- Acceptance Table -->
+          <div class="card table-card">
+            <div class="card-header-row">
+              <h2 class="card-title">10 Capstone Acceptance Passwords</h2>
+              <span class="muted-mono">Exact weights &amp; thresholds</span>
+            </div>
+            <div class="table-scroll">
+              <table class="audit-table">
+                <thead>
+                  <tr>
+                    <th class="col-num">#</th>
+                    <th>Test Password</th>
+                    <th class="col-num">Length</th>
+                    <th class="col-num">Entropy</th>
+                    <th class="col-num">Score</th>
+                    <th>Expected Category</th>
+                    <th>Actual Category</th>
+                    <th>Result</th>
+                  </tr>
+                </thead>
+                <tbody id="acceptanceTableBody"></tbody>
+              </table>
+            </div>
+
+            <div class="limitation-callout">
+              <div class="limitation-title">Known Limitation: <code>Welcome@2026</code> (Expected Moderate, Actual Strong — 81/100)</div>
+              <p>
+                <code>Welcome@2026</code> uses all four character classes (pool N = 94) across 12 characters, yielding 78.7 bits of theoretical entropy (+25 pts), length (+23 pts), and variety (+25 pts) for 73 structural points. Even after subtracting −8 for the embedded dictionary word <code>welcome</code> and −4 for the year <code>2026</code> (leaving 8/20 pattern points), the additive score reaches 81 (Strong). Because human-chosen <em>Word + Symbol + Year</em> templates are significantly easier to guess via rule-based attacks than random 12-character strings, this test case is intentionally preserved to illustrate the boundary of additive pool-entropy scoring models.
+              </p>
+            </div>
+          </div>
+
+          <!-- Benchmark & Robustness Row -->
+          <div class="grid-two-col">
+            <div class="card">
+              <div class="card-header-row">
+                <h2 class="card-title">Performance Benchmark</h2>
+                <button type="button" id="runBenchmarkBtn" class="btn btn-secondary">Run 100,000 analyses</button>
+              </div>
+              <p class="card-description">
+                Measures average execution time per password across 100,000 consecutive calls through the active engine.
+              </p>
+              <div id="benchmarkOutput" class="result-panel">
+                <span class="muted-text">Click "Run 100,000 analyses" to measure live latency in microseconds.</span>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header-row">
+                <h2 class="card-title">Robustness &amp; Boundary Test</h2>
+                <button type="button" id="runRobustnessBtn" class="btn btn-secondary">Run Robustness Test</button>
+              </div>
+              <p class="card-description">
+                Verifies crash-free handling, finite JSON output, and valid bounds on an empty string (0 chars) and an extreme 259-character string.
+              </p>
+              <div id="robustnessOutput" class="result-panel">
+                <span class="muted-text">Click "Run Robustness Test" to validate boundary cases.</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- PAGE 4: HOW IT WORKS                                      -->
+        <!-- ========================================================= -->
+        <section id="page-how" class="page-section" role="tabpanel" aria-labelledby="howTitle" hidden>
+          <header class="page-header">
+            <div>
+              <h1 id="howTitle" class="page-title">System Architecture &amp; Methodology</h1>
+              <p class="page-subtitle">
+                Object-oriented C++17 design (DSA0114), exact scoring equations, category thresholds, known limitations, and privacy compliance.
+              </p>
+            </div>
+          </header>
+
+          <!-- SVG Class & Flow Diagram -->
+          <div class="card">
+            <h2 class="card-title">OOP Class Architecture &amp; Analysis Flow</h2>
+            <p class="card-description">
+              Four cohesive STL-only C++17 classes compile to WebAssembly via Emscripten and expose a single C ABI entry point: <code>extern "C" const char* analyze(const char* pw)</code>.
+            </p>
+            <div class="diagram-scroll">
+              <svg
+                class="arch-svg"
+                viewBox="0 0 980 340"
+                role="img"
+                aria-label="Diagram of the four C++ classes Password, PatternDetector, PasswordAnalyzer, and SecurityAuditor and the analysis flow"
+              >
+                <defs>
+                  <marker id="arrowHead" markerWidth="10" markerHeight="8" refX="8" refY="4" orient="auto">
+                    <path d="M0,0 L10,4 L0,8 Z" fill="var(--accent-teal)" />
+                  </marker>
+                </defs>
+
+                <!-- Pipeline Top Banner -->
+                <rect x="20" y="16" width="940" height="46" rx="8" fill="var(--surface-soft)" stroke="var(--border)" stroke-width="1.2" />
+                <text x="45" y="44" class="svg-label-bold">Browser Input (RAM only)</text>
+                <line x1="220" y1="39" x2="270" y2="39" stroke="var(--accent-teal)" stroke-width="2" marker-end="url(#arrowHead)" />
+                <text x="284" y="44" class="svg-label-mono">analyze(const char* pw)</text>
+                <line x1="485" y1="39" x2="535" y2="39" stroke="var(--accent-teal)" stroke-width="2" marker-end="url(#arrowHead)" />
+                <text x="550" y="44" class="svg-label-bold">C++17 WASM / JS Fallback</text>
+                <line x1="752" y1="39" x2="802" y2="39" stroke="var(--accent-teal)" stroke-width="2" marker-end="url(#arrowHead)" />
+                <text x="816" y="44" class="svg-label-bold">JSON Audit UI</text>
+
+                <!-- Class 1: Password -->
+                <rect x="20" y="96" width="212" height="218" rx="10" fill="var(--surface)" stroke="var(--accent-navy)" stroke-width="1.6" />
+                <rect x="20" y="96" width="212" height="36" rx="10" fill="var(--accent-navy)" />
+                <rect x="20" y="122" width="212" height="10" fill="var(--accent-navy)" />
+                <text x="126" y="120" text-anchor="middle" class="svg-class-title">1. Password</text>
+                <text x="34" y="156" class="svg-class-field">+ raw, lower, leet</text>
+                <text x="34" y="176" class="svg-class-field">+ hasLower / hasUpper</text>
+                <text x="34" y="196" class="svg-class-field">+ hasDigit / hasSpecial</text>
+                <text x="34" y="216" class="svg-class-field">+ distinct, pool (N)</text>
+                <line x1="32" y1="232" x2="220" y2="232" stroke="var(--border)" stroke-width="1" />
+                <text x="34" y="254" class="svg-class-method">+ length() : int</text>
+                <text x="34" y="274" class="svg-class-method">- normLeet(char) : char</text>
+                <text x="34" y="298" class="svg-class-note">Normalizes &amp; profiles input</text>
+
+                <!-- Arrow 1 -> 2 -->
+                <line x1="232" y1="205" x2="262" y2="205" stroke="var(--accent-teal)" stroke-width="2" marker-end="url(#arrowHead)" />
+
+                <!-- Class 2: PatternDetector -->
+                <rect x="266" y="96" width="212" height="218" rx="10" fill="var(--surface)" stroke="var(--accent-navy)" stroke-width="1.6" />
+                <rect x="266" y="96" width="212" height="36" rx="10" fill="var(--accent-navy)" />
+                <rect x="266" y="122" width="212" height="10" fill="var(--accent-navy)" />
+                <text x="372" y="120" text-anchor="middle" class="svg-class-title">2. PatternDetector</text>
+                <text x="280" y="156" class="svg-class-field">- commonList (25)</text>
+                <text x="280" y="176" class="svg-class-field">- dictWords (20)</text>
+                <text x="280" y="196" class="svg-class-field">- keyboardRows (3)</text>
+                <line x1="278" y1="212" x2="466" y2="212" stroke="var(--border)" stroke-width="1" />
+                <text x="280" y="234" class="svg-class-method">+ detect(Password)</text>
+                <text x="280" y="254" class="svg-class-method">- hasSeq / hasRep / hasKbd</text>
+                <text x="280" y="274" class="svg-class-method">- hasYear / hasDict / isCommon</text>
+                <text x="280" y="298" class="svg-class-note">Flags predictable weaknesses</text>
+
+                <!-- Arrow 2 -> 3 -->
+                <line x1="478" y1="205" x2="508" y2="205" stroke="var(--accent-teal)" stroke-width="2" marker-end="url(#arrowHead)" />
+
+                <!-- Class 3: PasswordAnalyzer -->
+                <rect x="512" y="96" width="212" height="218" rx="10" fill="var(--surface)" stroke="var(--accent-navy)" stroke-width="1.6" />
+                <rect x="512" y="96" width="212" height="36" rx="10" fill="var(--accent-navy)" />
+                <rect x="512" y="122" width="212" height="10" fill="var(--accent-navy)" />
+                <text x="618" y="120" text-anchor="middle" class="svg-class-title">3. PasswordAnalyzer</text>
+                <text x="526" y="156" class="svg-class-field">H = L × log₂(N)</text>
+                <text x="526" y="176" class="svg-class-field">Points: 30 + 25 + 25 + 20</text>
+                <text x="526" y="196" class="svg-class-field">Caps: common ≤ 10, div ≤ 15</text>
+                <line x1="524" y1="212" x2="712" y2="212" stroke="var(--border)" stroke-width="1" />
+                <text x="526" y="234" class="svg-class-method">+ analyze(Password, Flags)</text>
+                <text x="526" y="254" class="svg-class-method">→ score (0–100), category</text>
+                <text x="526" y="274" class="svg-class-method">→ crackSec = 2^(H−1) / 10¹⁰</text>
+                <text x="526" y="298" class="svg-class-note">Computes weighted score</text>
+
+                <!-- Arrow 3 -> 4 -->
+                <line x1="724" y1="205" x2="754" y2="205" stroke="var(--accent-teal)" stroke-width="2" marker-end="url(#arrowHead)" />
+
+                <!-- Class 4: SecurityAuditor -->
+                <rect x="758" y="96" width="202" height="218" rx="10" fill="var(--surface)" stroke="var(--accent-teal)" stroke-width="1.8" />
+                <rect x="758" y="96" width="202" height="36" rx="10" fill="var(--accent-teal)" />
+                <rect x="758" y="122" width="202" height="10" fill="var(--accent-teal)" />
+                <text x="859" y="120" text-anchor="middle" class="svg-class-title">4. SecurityAuditor</text>
+                <text x="772" y="156" class="svg-class-field">- detector : PatternDetector</text>
+                <text x="772" y="176" class="svg-class-field">- analyzer : PasswordAnalyzer</text>
+                <line x1="770" y1="196" x2="948" y2="196" stroke="var(--border)" stroke-width="1" />
+                <text x="772" y="220" class="svg-class-method">+ auditJson(string) : string</text>
+                <text x="772" y="242" class="svg-class-method">→ ordered findings[]</text>
+                <text x="772" y="262" class="svg-class-method">→ recommendations[]</text>
+                <text x="772" y="298" class="svg-class-note">Serializes final JSON output</text>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Scoring & Categories Grid -->
+          <div class="grid-two-col">
+            <div class="card">
+              <h2 class="card-title">Scoring Model (100 Points Total)</h2>
+              <div class="table-scroll">
+                <table class="audit-table compact-table">
+                  <thead>
+                    <tr>
+                      <th>Component</th>
+                      <th>Formula / Rule</th>
+                      <th class="col-num">Max</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>Length</strong></td>
+                      <td><code>round(min(L, 16) × 30 / 16)</code></td>
+                      <td class="col-num">30</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Variety</strong></td>
+                      <td>Lower 5 + Upper 5 + Digit 5 + Special 10</td>
+                      <td class="col-num">25</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Entropy</strong></td>
+                      <td><code>round(min(H, 80) / 80 × 25)</code> where <code>H = L × log₂(N)</code></td>
+                      <td class="col-num">25</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Pattern Integrity</strong></td>
+                      <td>Starts at 20; Sequence −8, Keyboard −8, Repeat −6, Year −4, Dictionary −8 (min 0)</td>
+                      <td class="col-num">20</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Hard Caps</strong></td>
+                      <td>Common list match → score ≤ 10; ≤ 2 distinct chars → score ≤ 15</td>
+                      <td class="col-num">Cap</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Crack Time</strong></td>
+                      <td><code>2^(H − 1) / 10¹⁰</code> seconds (10B offline guesses/sec)</td>
+                      <td class="col-num">Est.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <h2 class="card-title">Strength Categories &amp; Policy</h2>
+              <div class="table-scroll">
+                <table class="audit-table compact-table">
+                  <thead>
+                    <tr>
+                      <th>Range</th>
+                      <th>Category</th>
+                      <th>Policy Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td class="mono-val">0 – 24</td>
+                      <td><span class="category-badge cat-very-weak">Very Weak</span></td>
+                      <td>Reject</td>
+                    </tr>
+                    <tr>
+                      <td class="mono-val">25 – 44</td>
+                      <td><span class="category-badge cat-weak">Weak</span></td>
+                      <td>Reject / discourage</td>
+                    </tr>
+                    <tr>
+                      <td class="mono-val">45 – 64</td>
+                      <td><span class="category-badge cat-moderate">Moderate</span></td>
+                      <td>Accept with warning</td>
+                    </tr>
+                    <tr>
+                      <td class="mono-val">65 – 84</td>
+                      <td><span class="category-badge cat-strong">Strong</span></td>
+                      <td>Accept</td>
+                    </tr>
+                    <tr>
+                      <td class="mono-val">85 – 100</td>
+                      <td><span class="category-badge cat-very-strong">Very Strong</span></td>
+                      <td>Accept</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Limitations & Privacy/Ethics -->
+          <div class="grid-two-col">
+            <div class="card">
+              <h2 class="card-title">Known Limitations</h2>
+              <ul class="prose-list">
+                <li>
+                  <strong>Entropy over-estimates human patterns:</strong> Pool entropy <code>L × log₂(N)</code> assumes uniform random character selection. Human templates such as <code>Welcome@2026</code> or <code>Tr0ub4dor&amp;3</code> score higher than their true resistance to targeted wordlist and mangling attacks.
+                </li>
+                <li>
+                  <strong>Compact offline breach list:</strong> To keep the WASM binary tiny and 100% offline without external API calls, PassAudit screens against a curated 25-entry common password list and 20 embedded dictionary words rather than multi-gigabyte breach corpora.
+                </li>
+                <li>
+                  <strong>Hardware-dependent cracking rates:</strong> The fixed 10¹⁰ guesses/second assumption models a fast GPU rig attacking weak/unsalted hashes; slow memory-hard KDFs like Argon2id reduce attacker throughput by orders of magnitude.
+                </li>
+              </ul>
+            </div>
+
+            <div class="card">
+              <h2 class="card-title">Privacy, Security &amp; Regulatory Ethics</h2>
+              <ul class="prose-list">
+                <li>
+                  <strong>NIST SP 800-63B Alignment:</strong> Emphasizes length over arbitrary rotation, screens against known common passwords, and provides transparent user feedback without enforcing rigid composition formulas.
+                </li>
+                <li>
+                  <strong>OWASP Password Security Guidance:</strong> Evaluates credentials strictly client-side in volatile memory, masks all batch reports and CSV/TXT exports with asterisks, and never transmits plaintext secrets over the network.
+                </li>
+                <li>
+                  <strong>DPDP Act 2023 (India) Principles:</strong> Enforces strict data minimization and zero-retention architecture — no cookies, no <code>localStorage</code> for passwords, no telemetry, and zero third-party data processors.
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <footer class="academic-footer">
+            <div>
+              <strong>PassAudit</strong> — Intelligent Password Strength Analysis and Security Audit System
+            </div>
+            <div>
+              SIMATS Engineering · Saveetha Institute of Medical and Technical Sciences · Course DSA0114 (Object Oriented Programming with C++)
+            </div>
+          </footer>
+        </section>
+      </main>
+    </div>
+
+    <script src="./engine.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>

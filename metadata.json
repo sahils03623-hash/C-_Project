@@ -1,0 +1,6 @@
+{
+  "name": "PassAudit — Intelligent Password Strength Analysis & Security Audit System",
+  "description": "Offline client-side password strength analyzer and security audit dashboard powered by a C++17 WebAssembly engine with JavaScript fallback (SIMATS Engineering, DSA0114).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
